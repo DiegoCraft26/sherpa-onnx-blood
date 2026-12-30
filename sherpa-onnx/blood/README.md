@@ -22,7 +22,9 @@ utilities) to Blood code.
   `OfflineSourceSeparation`, `ForcedAligner`,
   `OfflineDiacritization`, `LinearResampler`,
   `CircularBuffer`) is a `linear struct` wrapping an opaque pointer. It must be
-  closed exactly once with its `close(move handle)` function.
+  closed exactly once with its `close(move handle)` function. On Blood
+  `0.0.27+`, these linear handles can also be stored in `std.Box<T>` and
+  recovered with `std.Box.into_inner`.
 - **Vendored header.** `csrc/c-api.h` is a copy of
   `sherpa-onnx/c-api/c-api.h` at the tag in `UPSTREAM_VERSION` (currently
   `v2.0.4`) and must stay byte-identical
@@ -36,7 +38,7 @@ Source modules (21): `audio_tagging`, `circular_buffer`, `common`, `diacritizati
 
 ## Prerequisites
 
-- Blood `0.0.21` or newer.
+- Blood `0.0.28` or newer (tested in CI on `0.0.28`).
 - Clang 16+ (Blood's C toolchain; set `BLOOD_CC` if `clang` is not the right one).
 - A shared `libsherpa-onnx-c-api` library (plus its `libonnxruntime`
   dependency) matching `UPSTREAM_VERSION` (`v2.0.4`).
@@ -105,6 +107,7 @@ provide { sherpa_onnx.Native } {
 blood test sherpa-onnx/blood             # tests only
 blood test --release sherpa-onnx/blood   # release mode
 blood test --asan sherpa-onnx/blood      # AddressSanitizer (Linux)
+blood test --ubsan sherpa-onnx/blood     # UndefinedBehaviorSanitizer (Linux)
 ```
 
 `check.sh` also builds every example in `blood-api-examples` when the shared
@@ -139,8 +142,8 @@ only (not yet exercised with a live model in CI).
 | Offline Source Separation | Spleeter, UVR + progress callback + multi-channel validation/ABI/error tests; NOT yet exercised with a live model download in CI | Unit + ABI/error tests |
 | Offline Diacritization | CATT ABI/config/error tests; NOT yet exercised with a live model download in CI | Unit + ABI/error tests |
 
-Unit tests run in debug mode, with `--release` + `BLOOD_RT_SCRUB=1`, and
-with `--asan`. Live-model verification is `.github/scripts/test-blood.sh`.
+Unit tests run in debug mode, with `--release` + `BLOOD_RT_SCRUB=1`,
+`--asan`, and `--ubsan`. Live-model verification is `.github/scripts/test-blood.sh`.
 
 Intentionally excluded from `c-api.h`:
 
@@ -156,4 +159,4 @@ Intentionally excluded from `c-api.h`:
 | Linux x86_64 | Verified locally |
 | macOS arm64 | Configured in CI; pending runner verification |
 | Linux arm64 | Configured in CI; pending runner verification |
-| Windows x86_64 | Experimental (Blood 0.0.21+ prebuilt archive available; not runtime-tested) |
+| Windows x86_64 | Experimental (Blood 0.0.28+ prebuilt archive available; not runtime-tested) |

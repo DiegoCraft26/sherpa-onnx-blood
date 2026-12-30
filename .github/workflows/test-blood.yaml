@@ -77,12 +77,12 @@ jobs:
             -I sherpa-onnx/blood/csrc \
             sherpa-onnx/blood/csrc/sherpa_onnx_blood_shim.c
 
-      - name: Install Blood 0.0.21
+      - name: Install Blood 0.0.28
         shell: bash
         run: |
           (
             set -eu
-            ver=0.0.21
+            ver=0.0.28
             platform=$(uname -sm) || exit 1
             case "$platform" in
               "Darwin arm64") host=macos-arm64 ;;
@@ -151,6 +151,11 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: blood test --asan sherpa-onnx/blood
+
+      - name: Blood tests (UBSAN)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: blood test --ubsan sherpa-onnx/blood
 
       - name: Run real-model examples
         shell: bash
