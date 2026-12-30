@@ -111,8 +111,8 @@ pub fn VoiceActivityDetector.accept_waveform(
         fail Error.InvalidArgument
     }
     if samples.len == 0u64 {
-        let dummy: Vec<f32> = Vec.filled(1u64, 0.0f32)
-        Native.vad_accept_waveform(vad, dummy.view_of(), 0i32)
+        let dummy: [f32; 1] = [0.0f32]
+        Native.vad_accept_waveform(vad, dummy, 0i32)
     } else {
         Native.vad_accept_waveform(vad, samples, samples.len.to_i32())
     }

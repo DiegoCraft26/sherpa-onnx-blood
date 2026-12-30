@@ -133,10 +133,10 @@ pub fn OfflineSpeechDenoiser.set_voice_sample(
         fail Error.InvalidArgument
     }
     let rc: i32 = if samples.len == 0u64 {
-        let dummy: Vec<f32> = Vec.filled(1u64, 0.0f32)
+        let dummy: [f32; 1] = [0.0f32]
         Native.offline_speech_denoiser_set_voice_sample(
             sd,
-            dummy.view_of(),
+            dummy,
             0i32,
             sample_rate,
         )
@@ -164,10 +164,10 @@ pub fn OfflineSpeechDenoiser.run(
     }
     let meta: RawWaveMeta = RawWaveMeta { sample_rate: 0i32, num_samples: 0i32 }
     let h: RawDenoisedAudioHandle = if samples.len == 0u64 {
-        let dummy: Vec<f32> = Vec.filled(1u64, 0.0f32)
+        let dummy: [f32; 1] = [0.0f32]
         match Native.offline_speech_denoiser_run(
             sd,
-            dummy.view_of(),
+            dummy,
             0u64,
             sample_rate,
             mut meta,
@@ -236,10 +236,10 @@ pub fn OnlineSpeechDenoiser.set_voice_sample(
         fail Error.InvalidArgument
     }
     let rc: i32 = if samples.len == 0u64 {
-        let dummy: Vec<f32> = Vec.filled(1u64, 0.0f32)
+        let dummy: [f32; 1] = [0.0f32]
         Native.online_speech_denoiser_set_voice_sample(
             sd,
-            dummy.view_of(),
+            dummy,
             0i32,
             sample_rate,
         )
@@ -267,10 +267,10 @@ pub fn OnlineSpeechDenoiser.run(
     }
     let meta: RawWaveMeta = RawWaveMeta { sample_rate: 0i32, num_samples: 0i32 }
     let maybe: Option<RawDenoisedAudioHandle> = if samples.len == 0u64 {
-        let dummy: Vec<f32> = Vec.filled(1u64, 0.0f32)
+        let dummy: [f32; 1] = [0.0f32]
         Native.online_speech_denoiser_run(
             sd,
-            dummy.view_of(),
+            dummy,
             0u64,
             sample_rate,
             mut meta,

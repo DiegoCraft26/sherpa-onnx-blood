@@ -70,8 +70,8 @@ pub fn write_wave(
         let c_path: std.ffi.CStr = to_cstr(filename)?
         let n: i32 = samples.len.to_i32()
         let rc: i32 = if samples.len == 0u64 {
-            let dummy: Vec<f32> = Vec.filled(1, 0.0f32)
-            Native.write_wave(dummy.view_of(), 0i32, sample_rate, c_path)
+            let dummy: [f32; 1] = [0.0f32]
+            Native.write_wave(dummy, 0i32, sample_rate, c_path)
         } else {
             Native.write_wave(samples, n, sample_rate, c_path)
         }
@@ -100,9 +100,9 @@ pub fn write_wave_to_bytes(
     let size: u64 = size_i64.to_u64()
     let out: Vec<u8> = Vec.zeroed_u8(size)
     if samples.len == 0u64 {
-        let dummy: Vec<f32> = Vec.filled(1, 0.0f32)
+        let dummy: [f32; 1] = [0.0f32]
         Native.write_wave_to_buffer(
-            dummy.view_of(),
+            dummy,
             0i32,
             sample_rate,
             mut out.slice_mut(0, size),

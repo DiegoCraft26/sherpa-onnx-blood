@@ -323,8 +323,8 @@ pub fn OnlineStream.accept_waveform(
         fail Error.InvalidArgument
     }
     if samples.len == 0u64 {
-        let dummy: Vec<f32> = Vec.filled(1u64, 0.0f32)
-        Native.accept_waveform_online(s, sample_rate, dummy.view_of(), 0i32)
+        let dummy: [f32; 1] = [0.0f32]
+        Native.accept_waveform_online(s, sample_rate, dummy, 0i32)
     } else {
         Native.accept_waveform_online(s, sample_rate, samples, samples.len.to_i32())
     }
@@ -364,11 +364,11 @@ pub fn OnlineStream.get_option(
     s: OnlineStream,
     key: str,
 ) -> Option<str> needs { Native } fails { Error } {
-    if !s.has_option(key)? {
-        return .None
-    }
     provide { std.mem.Arena } {
         let c_key: std.ffi.CStr = to_cstr(key)?
+        if Native.online_stream_has_option(s, c_key) == 0i32 {
+            return .None
+        }
         match Native.online_stream_get_option(s, c_key) {
             .None => .None,
             .Some(c) => .Some(cstr_to_str(c)?),
