@@ -115,3 +115,32 @@ test "source separation: embedded NUL model path fails with InvalidArgument" {
         assert err == Error.InvalidArgument
     }
 }
+
+test "source separation: SourceSeparationStem.save writes multi-channel WAVE" {
+    provide { std.sys.SystemEnv, std.sys.SystemFs, Native } {
+        let tmp: std.r#test.TempDir = std.r#test.TempDir.with_prefix("sherpa-onnx-stem-save")?
+        defer std.r#test.TempDir.close_quiet(move tmp)
+        let dir: str = std.r#test.TempDir.path(tmp)
+        let file: str = "$dir/stem.wav"
+        let ch0: Vec<f32> = Vec.with_capacity(4u64)
+        let ch1: Vec<f32> = Vec.with_capacity(4u64)
+        for i in 0..4u64 {
+            ch0.push(0.1f32 * (i + 1u64).to_f32())
+            ch1.push(-0.2f32 * (i + 1u64).to_f32())
+        }
+        let channels: Vec<Vec<f32>> = Vec.with_capacity(2u64)
+        channels.push(move ch0)
+        channels.push(move ch1)
+        let stem: SourceSeparationStem = SourceSeparationStem { channels: channels }
+        SourceSeparationStem.save(stem, 16000i32, file)?
+        let wave: MultiChannelWave = read_wave_multi_channel(file)?
+        assert wave.sample_rate == 16000i32
+        assert wave.channels.len() == 2u64
+        assert wave.channels[0].len() == 4u64
+        assert wave.channels[1].len() == 4u64
+        for i in 0..4u64 {
+            assert (wave.channels[0][i] - 0.1f32 * (i + 1u64).to_f32()).abs() < 0.001f32
+            assert (wave.channels[1][i] + 0.2f32 * (i + 1u64).to_f32()).abs() < 0.001f32
+        }
+    }
+}

@@ -269,3 +269,27 @@ test "tts: phoneme_codepoints and tokens are mutually exclusive" {
         assert err == Error.InvalidArgument
     }
 }
+
+test "tts: GeneratedAudio.save writes mono WAVE" {
+    provide { std.sys.SystemEnv, std.sys.SystemFs, Native } {
+        let tmp: std.r#test.TempDir = std.r#test.TempDir.with_prefix("sherpa-onnx-tts-audio")?
+        defer std.r#test.TempDir.close_quiet(move tmp)
+        let dir: str = std.r#test.TempDir.path(tmp)
+        let file: str = "$dir/audio.wav"
+        let samples: Vec<f32> = Vec.with_capacity(4u64)
+        for i in 0..4u64 {
+            samples.push(0.1f32 * (i + 1u64).to_f32())
+        }
+        let audio: GeneratedAudio = GeneratedAudio {
+            samples: samples,
+            sample_rate: 22050i32,
+        }
+        audio.save(file)?
+        let wave: Wave = read_wave(file)?
+        assert wave.sample_rate == 22050i32
+        assert wave.samples.len() == 4u64
+        for i in 0..4u64 {
+            assert (wave.samples[i] - 0.1f32 * (i + 1u64).to_f32()).abs() < 0.001f32
+        }
+    }
+}

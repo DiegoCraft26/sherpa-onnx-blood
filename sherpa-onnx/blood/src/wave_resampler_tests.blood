@@ -245,3 +245,45 @@ test "circular buffer: push, get, pop, wrap, reset, and errors" {
         assert bad_cap == Error.InvalidArgument
     }
 }
+
+test "wave: empty mono samples write to file and bytes" {
+    provide { std.sys.SystemEnv, std.sys.SystemFs, Native } {
+        let tmp: std.r#test.TempDir = std.r#test.TempDir.with_prefix("sherpa-onnx-wave-empty")?
+        defer std.r#test.TempDir.close_quiet(move tmp)
+        let dir: str = std.r#test.TempDir.path(tmp)
+        let empty: Vec<f32> = Vec.new()
+        let data: Vec<u8> = write_wave_to_bytes(empty.view_of(), 16000i32)?
+        assert data.len() == 44u64
+        assert data[0] == 0x52u8 && data[1] == 0x49u8
+        assert data[2] == 0x46u8 && data[3] == 0x46u8
+        assert data[8] == 0x57u8 && data[9] == 0x41u8
+        assert data[10] == 0x56u8 && data[11] == 0x45u8
+        write_wave(empty.view_of(), 16000i32, "$dir/empty.wav")?
+        assert file_exists("$dir/empty.wav")
+    }
+}
+
+test "resampler: linear handle round-trips through std.Box" {
+    provide { Native } {
+        let r: LinearResampler = LinearResampler.create(16000i32, 8000i32)?
+        let boxed: std.Box<LinearResampler> = std.Box.new(move r)
+        let r2: LinearResampler = std.Box.into_inner(move boxed)
+        defer LinearResampler.close(move r2)
+        assert r2.input_sample_rate() == 16000i32
+        assert r2.output_sample_rate() == 8000i32
+    }
+}
+
+test "resampler and circular buffer: empty slice inputs are no-ops" {
+    provide { Native } {
+        let empty: Vec<f32> = Vec.new()
+        let r: LinearResampler = LinearResampler.create(16000i32, 8000i32)?
+        defer LinearResampler.close(move r)
+        let out: Vec<f32> = r.resample(empty.view_of(), false)?
+        assert out.len() == 0u64
+        let buf: CircularBuffer = CircularBuffer.create(16i32)?
+        defer CircularBuffer.close(move buf)
+        CircularBuffer.push(buf, empty.view_of())?
+        assert CircularBuffer.size(buf) == 0i32
+    }
+}

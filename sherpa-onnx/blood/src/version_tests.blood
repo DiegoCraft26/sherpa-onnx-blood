@@ -27,3 +27,20 @@ test "file_exists detects files and rejects invalid paths" {
         assert !file_exists("bad\0path")
     }
 }
+
+test "common: CStr helpers handle empty, UTF-8, and embedded NUL" {
+    provide { std.mem.Arena, Native } {
+        assert Native.abi_check_raw() == 1i32
+        assert cstr_to_str(to_cstr("")?)? == ""
+        assert try_cstr_to_str(to_cstr("")?) == .Some("")
+        assert cstr_to_str(to_cstr("héllo")?)? == "héllo"
+        assert try_cstr_to_str(to_cstr("héllo")?) == .Some("héllo")
+        let err: Error = try {
+            let _ = to_cstr("bad\0str")?
+            Error.NullPointer
+        } catch {
+            e => e,
+        }
+        assert err == Error.InvalidArgument
+    }
+}
