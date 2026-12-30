@@ -341,11 +341,7 @@ pub fn OfflineTts.lang(tts: OfflineTts) -> str needs { Native } fails { Error } 
         .None => fail Error.NullPointer,
     }
     defer Native.destroy_offline_tts_lang(c)
-    try {
-        c.to_str()?
-    } catch {
-        std.Malformed { .. } => fail Error.InvalidUtf8,
-    }
+    cstr_to_str(c)?
 }
 
 /// Generate audio for `text` with a speaker ID and speed.

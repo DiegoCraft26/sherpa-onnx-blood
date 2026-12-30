@@ -65,11 +65,7 @@ pub fn SpokenLanguageIdentification.compute(
     }
     let lang: Option<std.ffi.CStr> = Native.slid_result_lang(r)
     let decoded: Option<str> = match lang {
-        .Some(c) => try {
-            .Some(c.to_str()?)
-        } catch {
-            std.Malformed { .. } => .None,
-        },
+        .Some(c) => try_cstr_to_str(c),
         .None => .None,
     }
     Native.destroy_slid_result(r)

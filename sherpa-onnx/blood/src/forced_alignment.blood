@@ -45,14 +45,6 @@ pub linear struct ForcedAligner {
     priv raw: u64
 }
 
-priv fn cstr_to_str(c: std.ffi.CStr) -> Option<str> {
-    try {
-        .Some(c.to_str()?)
-    } catch {
-        std.Malformed { .. } => .None,
-    }
-}
-
 /// Create a forced aligner from `config`.
 pub fn ForcedAligner.create(
     config: ForcedAlignerConfig,
@@ -110,7 +102,7 @@ pub fn ForcedAligner.compute(
         let textgrid: str = ""
         match Native.forced_alignment_meta(h, mut duration, mut num_tiers) {
             .Some(c) => {
-                match cstr_to_str(c) {
+                match try_cstr_to_str(c) {
                     .Some(s) => { textgrid = s },
                     .None => { bad_utf8 = true },
                 }
@@ -126,7 +118,7 @@ pub fn ForcedAligner.compute(
                 let name: str = ""
                 match Native.forced_alignment_tier_meta(h, t, mut num_intervals) {
                     .Some(c) => {
-                        match cstr_to_str(c) {
+                        match try_cstr_to_str(c) {
                             .Some(s) => { name = s },
                             .None => { bad_utf8 = true },
                         }
@@ -149,7 +141,7 @@ pub fn ForcedAligner.compute(
                             mut end,
                         ) {
                             .Some(c) => {
-                                match cstr_to_str(c) {
+                                match try_cstr_to_str(c) {
                                     .Some(s) => { iv_text = s },
                                     .None => { bad_utf8 = true },
                                 }

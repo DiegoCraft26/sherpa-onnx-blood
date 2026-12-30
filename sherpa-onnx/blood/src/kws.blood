@@ -145,11 +145,7 @@ pub fn KeywordSpotter.get_result_json(
         .None => fail Error.NullPointer,
     }
     defer Native.free_keyword_result_json(c_json)
-    try {
-        c_json.to_str()?
-    } catch {
-        std.Malformed { .. } => fail Error.InvalidUtf8,
-    }
+    cstr_to_str(c_json)?
 }
 
 /// Decode and return the current keyword result for a stream.

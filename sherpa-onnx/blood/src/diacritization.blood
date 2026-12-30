@@ -56,11 +56,7 @@ pub fn OfflineDiacritization.add_diacritics(
             .None => fail Error.DecodeFailed,
         }
         defer Native.offline_diacritization_free_text(c_out)
-        try {
-            c_out.to_str()?
-        } catch {
-            std.Malformed { .. } => fail Error.InvalidUtf8,
-        }
+        cstr_to_str(c_out)?
     }
 }
 

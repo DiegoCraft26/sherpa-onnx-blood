@@ -46,3 +46,19 @@ priv fn to_cstr_ptr(s: str) -> u64 needs { std.mem.Arena } fails { Error } {
     let c: std.ffi.CStr = to_cstr(s)?
     std.ffi.CStr.as_ptr(c)
 }
+
+priv fn cstr_to_str(c: std.ffi.CStr) -> str fails { Error } {
+    try {
+        c.to_str()?
+    } catch {
+        std.Malformed { .. } => fail Error.InvalidUtf8,
+    }
+}
+
+priv fn try_cstr_to_str(c: std.ffi.CStr) -> Option<str> {
+    try {
+        .Some(c.to_str()?)
+    } catch {
+        std.Malformed { .. } => .None,
+    }
+}

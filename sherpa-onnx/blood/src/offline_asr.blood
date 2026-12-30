@@ -509,11 +509,7 @@ pub fn OfflineStream.get_option(
         let c_key: std.ffi.CStr = to_cstr(key)?
         match Native.offline_stream_get_option(s, c_key) {
             .None => .None,
-            .Some(c) => .Some(try {
-                c.to_str()?
-            } catch {
-                std.Malformed { .. } => fail Error.InvalidUtf8,
-            }),
+            .Some(c) => .Some(cstr_to_str(c)?),
         }
     }
 }
@@ -527,11 +523,7 @@ pub fn OfflineStream.get_result_json(
         .None => fail Error.NullPointer,
     }
     defer Native.destroy_offline_stream_result_json(c_json)
-    try {
-        c_json.to_str()?
-    } catch {
-        std.Malformed { .. } => fail Error.InvalidUtf8,
-    }
+    cstr_to_str(c_json)?
 }
 
 /// Decode and return the recognition result for a stream.

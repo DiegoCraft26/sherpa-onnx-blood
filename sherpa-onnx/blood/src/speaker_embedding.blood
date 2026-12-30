@@ -220,11 +220,7 @@ pub fn SpeakerEmbeddingManager.search(
         .None => return .None,
     }
     defer Native.speaker_manager_free_search(c)
-    .Some(try {
-        c.to_str()?
-    } catch {
-        std.Malformed { .. } => fail Error.InvalidUtf8,
-    })
+    .Some(cstr_to_str(c)?)
 }
 
 /// Return up to `n` enrolled speakers above `threshold`, best first.
